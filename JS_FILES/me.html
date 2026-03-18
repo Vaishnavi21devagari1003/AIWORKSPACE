@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automotive RAG Lifecycle Diagram</title>
+  <style>
+    :root{
+      --bg:#eef1f7;
+      --card:#ffffff;
+      --ink:#173b7a;
+      --muted:#4f5f7a;
+      --line:#8ea3c7;
+      --soft:#d8e1f0;
+      --accent:#2952a3;
+      --shadow:0 10px 28px rgba(22,42,90,.10);
+      --radius:14px;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+      background:var(--bg);
+      color:#17253e;
+    }
+
+    .wrap{
+      max-width:1400px;
+      margin:0 auto;
+      padding:24px 20px 48px;
+    }
+
+    .page-title{
+      text-align:center;
+      margin:0 0 6px;
+      color:var(--accent);
+      font-size:40px;
+      line-height:1.15;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:var(--muted);
+      margin:0 0 20px;
+      font-size:15px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+
+    .btn{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--ink);
+      border-radius:999px;
+      padding:10px 16px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:var(--shadow);
+      transition:.2s ease;
+    }
+
+    .btn:hover{ transform:translateY(-1px); }
+    .btn:active{ transform:translateY(0); }
+
+    .layout{
+      display:grid;
+      grid-template-columns:270px 1fr;
+      gap:28px;
+      align-items:start;
+    }
+
+    .left-rail{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      position:sticky;
+      top:16px;
+    }
+
+    .legend-card{
+      background:var(--card);
+      border:1.5px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px 16px;
+      box-shadow:var(--shadow);
+    }
+
+    .legend-card .big{
+      font-weight:800;
+      color:#17253e;
+      font-size:18px;
+      margin-bottom:4px;
+    }
+
+    .legend-card .small{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .flow{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .step{
+      position:relative;
+      padding-left:52px;
+    }
+
+    .step::before{
+      content:"";
+      position:absolute;
+      left:20px;
+      top:-8px;
+      bottom:-8px;
+      width:2px;
+      background:linear-gradient(var(--line), var(--soft));
+    }
+
+    .step:first-child::before{ top:26px; }
+    .step:last-child::before{ bottom:26px; }
+
+    .node{
+      background:var(--card);
+      border:1.5px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .node-head{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 16px;
+      cursor:pointer;
+      user-select:none;
+      background:linear-gradient(180deg,#fff,#f8fbff);
+    }
+
+    .bullet{
+      width:28px;
+      height:28px;
+      border-radius:999px;
+      display:grid;
+      place-items:center;
+      background:var(--accent);
+      color:#fff;
+      font-weight:800;
+      flex:0 0 28px;
+      font-size:13px;
+    }
+
+    .head-text{
+      flex:1;
+      min-width:0;
+    }
+
+    .stage{
+      color:var(--accent);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.9px;
+      font-weight:800;
+      margin-bottom:4px;
+    }
+
+    .title{
+      font-size:20px;
+      font-weight:800;
+      color:#17253e;
+      line-height:1.2;
+    }
+
+    .method-pill{
+      border:1px solid var(--soft);
+      background:#f4f7fc;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--accent);
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .caret{
+      width:34px;
+      height:34px;
+      border-radius:999px;
+      border:1px solid var(--soft);
+      display:grid;
+      place-items:center;
+      color:var(--accent);
+      font-weight:800;
+      font-size:18px;
+      background:#fff;
+      flex:0 0 34px;
+      transition:transform .2s ease;
+    }
+
+    .node.open .caret{ transform:rotate(180deg); }
+
+    .node-body{
+      border-top:1px solid #e6ecf6;
+      padding:0 16px;
+      display:grid;
+      grid-template-rows:0fr;
+      transition:grid-template-rows .25s ease;
+      background:#fcfdff;
+    }
+
+    .node.open .node-body{
+      grid-template-rows:1fr;
+      padding-bottom:16px;
+    }
+
+    .node-inner{
+      overflow:hidden;
+    }
+
+    .desc{
+      padding-top:14px;
+      color:#31435f;
+      font-size:14px;
+      line-height:1.55;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(240px,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .mini{
+      border:1px solid #dde6f3;
+      background:#fff;
+      border-radius:12px;
+      padding:12px;
+    }
+
+    .mini h4{
+      margin:0 0 8px;
+      color:var(--accent);
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+    }
+
+    .mini code,
+    .codebox code{
+      font-family:Consolas, "Courier New", monospace;
+      font-size:13px;
+      color:#123a85;
+    }
+
+    .codebox{
+      margin-top:12px;
+      background:#0f1e38;
+      color:#e9f1ff;
+      border-radius:12px;
+      padding:12px 14px;
+      overflow:auto;
+    }
+
+    .codebox code{ color:#e9f1ff; }
+
+    .arrow{
+      text-align:left;
+      color:var(--accent);
+      font-weight:700;
+      font-size:22px;
+      padding-left:16px;
+      margin:-2px 0;
+    }
+
+    .branch{
+      margin-left:24px;
+      border-left:3px dashed var(--soft);
+      padding-left:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .tag{
+      display:inline-block;
+      font-size:12px;
+      font-weight:700;
+      color:#54698c;
+      background:#eef3fb;
+      border:1px solid #dde8f8;
+      border-radius:999px;
+      padding:4px 8px;
+      margin-right:6px;
+      margin-top:6px;
+    }
+
+    .footer-note{
+      margin-top:22px;
+      background:#fff;
+      border:1px dashed var(--line);
+      border-radius:16px;
+      padding:14px 16px;
+      color:#32435f;
+    }
+
+    @media (max-width:980px){
+      .layout{ grid-template-columns:1fr; }
+      .left-rail{ position:static; }
+      .page-title{ font-size:30px; }
+      .grid{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="page-title">Automotive RAG Lifecycle Diagram</h1>
+    <p class="subtitle">
+      Click any box to expand/collapse details. Use the top buttons to open or close all stages.
+    </p>
+
+    <div class="toolbar">
+      <button class="btn" id="expandAll">Expand All</button>
+      <button class="btn" id="collapseAll">Collapse All</button>
+      <button class="btn" id="expandMain">Expand Main Runtime Flow</button>
+      <button class="btn" id="expandRefine">Expand Refinement Flow</button>
+    </div>
+
+    <div class="layout">
+      <aside class="left-rail">
+        <div class="legend-card">
+          <div class="big">User Input</div>
+          <div class="small">NLP / Interaction</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">Extraction JSON</div>
+          <div class="small">Structured Input</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">Query Builder</div>
+          <div class="small">Prompt Engineering for Retrieval</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">ChromaDB Search</div>
+          <div class="small">Vector DB + Semantic Search</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">Retrieved Context</div>
+          <div class="small">Relevant Knowledge</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">LLM Diagnosis</div>
+          <div class="small">Context + Reasoning</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">JSON Output</div>
+          <div class="small">Controlled Output</div>
+        </div>
+
+        <div class="legend-card">
+          <div class="big">UI Buttons / Loop</div>
+          <div class="small">Guided Workflow</div>
+        </div>
+      </aside>
+
+      <main class="flow">
+        <div class="step">
+          <section class="node open startup" data-group="main">
+            <div class="node-head">
+              <div class="bullet">0</div>
+              <div class="head-text">
+                <div class="stage">Startup</div>
+                <div class="title">Knowledge Loading Lifecycle</div>
+              </div>
+              <div class="method-pill">build_vector_store()</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  This happens when the app starts. The local knowledge files are read, chunked,
+                  embedded, and persisted inside ChromaDB before any user diagnosis request runs.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Methods</h4>
+                    <code>read_knowledge_documents()</code><br />
+                    <code>build_vector_store()</code><br />
+                    <code>RecursiveCharacterTextSplitter</code><br />
+                    <code>Chroma(...)</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Result</h4>
+                    Local <code>vector_db</code> becomes ready for semantic retrieval during runtime.
+                  </div>
+                </div>
+
+                <div class="codebox">
+                  <code>vector_db = build_vector_store()</code>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node open main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">1</div>
+              <div class="head-text">
+                <div class="stage">User Input</div>
+                <div class="title">API Entry → /diagnose</div>
+              </div>
+              <div class="method-pill">diagnose(request)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  The request enters FastAPI through the diagnosis endpoint and passes the natural-language
+                  complaint into the main orchestration method.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Input Model</h4>
+                    <code>DiagnoseRequest</code><br />
+                    field: <code>user_input</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Flow</h4>
+                    <code>@app.post("/diagnose")</code><br />
+                    → <code>run_pipeline(request.user_input)</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">2</div>
+              <div class="head-text">
+                <div class="stage">Stage 1 + Stage 2</div>
+                <div class="title">Prompting + Extraction JSON</div>
+              </div>
+              <div class="method-pill">extract_issue(user_input)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  The LLM is prompted to convert user language into a strict extraction schema:
+                  problem category, vehicle state, severity, signals, and context.
+                </div>
+
+                <span class="tag">Prompting Basics</span>
+                <span class="tag">JSON + Schema</span>
+                <span class="tag">Structured Input</span>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>LLM Call</h4>
+                    <code>llm.invoke(prompt)</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Produced Fields</h4>
+                    <code>problemCategory</code>, <code>vehicleState</code>, <code>severity</code>,
+                    <code>signals</code>, <code>context</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">3</div>
+              <div class="head-text">
+                <div class="stage">Stage 2 Reinforced</div>
+                <div class="title">Safe JSON Parsing</div>
+              </div>
+              <div class="method-pill">safe_json_load(text)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  Model output is sanitized and parsed safely. Markdown fences like
+                  <code>```json</code> are removed before calling <code>json.loads()</code>.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Why It Exists</h4>
+                    Keeps extraction and final diagnosis in controlled machine-readable JSON.
+                  </div>
+
+                  <div class="mini">
+                    <h4>Used In</h4>
+                    <code>extract_issue()</code><br />
+                    <code>generate_diagnosis()</code><br />
+                    <code>refine_diagnosis()</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">4</div>
+              <div class="head-text">
+                <div class="stage">Stage 3</div>
+                <div class="title">Query Builder / Query Engineering</div>
+              </div>
+              <div class="method-pill">build_query(extracted)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  Important extracted fields are combined into a compact retrieval query for semantic search.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Uses</h4>
+                    <code>problemCategory</code><br />
+                    <code>vehicleState</code><br />
+                    <code>severity</code><br />
+                    active signal flags
+                  </div>
+
+                  <div class="mini">
+                    <h4>Example</h4>
+                    <code>battery not_starting high weakCrank</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">5</div>
+              <div class="head-text">
+                <div class="stage">Stage 3</div>
+                <div class="title">ChromaDB Search / Retrieval</div>
+              </div>
+              <div class="method-pill">retrieve_context(query, category, k)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  The vector store performs semantic similarity search. Results are then re-ranked
+                  so matching categories receive a score boost.
+                </div>
+
+                <span class="tag">Embeddings + ChromaDB</span>
+                <span class="tag">RAG Retrieval Step</span>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Semantic Search</h4>
+                    <code>vector_db.similarity_search(query, k=6)</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Output</h4>
+                    top chunks with <code>content</code>, <code>source</code>, <code>category</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">6</div>
+              <div class="head-text">
+                <div class="stage">Stage 3</div>
+                <div class="title">LLM Diagnosis / RAG + Reasoning</div>
+              </div>
+              <div class="method-pill">generate_diagnosis(...)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  User input, extracted JSON, and retrieved knowledge are combined into one grounded reasoning prompt.
+                  The LLM returns diagnosis candidates, actions, severity, towing advice, and next buttons.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Inputs</h4>
+                    <code>user_input</code><br />
+                    <code>extracted</code><br />
+                    <code>retrieved_context</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Output Shape</h4>
+                    <code>diagnosis[]</code>, <code>advice</code>, <code>towRequired</code>,
+                    <code>driveAllowed</code>, <code>nextButtons</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node main" data-group="main">
+            <div class="node-head">
+              <div class="bullet">7</div>
+              <div class="head-text">
+                <div class="stage">Stage 2 Reinforced</div>
+                <div class="title">Controlled JSON Output</div>
+              </div>
+              <div class="method-pill">safe_json_load(...) + suggest_buttons(...)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  Final diagnosis output is parsed again. If the model misses interactive buttons,
+                  the backend fills them using rule-based logic.
+                </div>
+
+                <div class="grid">
+                  <div class="mini">
+                    <h4>Fallback Helper</h4>
+                    <code>suggest_buttons(diagnosis)</code>
+                  </div>
+
+                  <div class="mini">
+                    <h4>Return Payload</h4>
+                    <code>stage1_userInput</code><br />
+                    <code>stage2_extractionJson</code><br />
+                    <code>stage3_query</code><br />
+                    <code>stage3_retrievedContext</code><br />
+                    <code>final_output</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <div class="step">
+          <section class="node refine" data-group="refine">
+            <div class="node-head">
+              <div class="bullet">8</div>
+              <div class="head-text">
+                <div class="stage">Interactive Loop</div>
+                <div class="title">UI Buttons / Follow-up Path</div>
+              </div>
+              <div class="method-pill">/refine → refine_diagnosis(...)</div>
+              <div class="caret">⌄</div>
+            </div>
+            <div class="node-body">
+              <div class="node-inner">
+                <div class="desc">
+                  After the main diagnosis, the user can select a guided next step such as
+                  Check Battery or Safety Advice. That selection starts the refinement flow.
+                </div>
+
+                <div class="branch">
+                  <section class="node refine" data-group="refine">
+                    <div class="node-head">
+                      <div class="bullet">8A</div>
+                      <div class="head-text">
+                        <div class="stage">Refinement</div>
+                        <div class="title">Refine Selected Path</div>
+                      </div>
+                      <div class="method-pill">refine_diagnosis(...)</div>
+                      <div class="caret">⌄</div>
+                    </div>
+                    <div class="node-body">
+                      <div class="node-inner">
+                        <div class="desc">
+                          The selected path, prior extraction, and prior diagnosis are sent to the LLM
+                          to produce follow-up questions and refined advice.
+                        </div>
+
+                        <div class="grid">
+                          <div class="mini">
+                            <h4>Main Inputs</h4>
+                            <code>original_input</code><br />
+                            <code>selected_path</code><br />
+                            <code>prior_extraction</code><br />
+                            <code>prior_diagnosis</code>
+                          </div>
+
+                          <div class="mini">
+                            <h4>Return</h4>
+                            <code>selectedPath</code><br />
+                            <code>followupQuestions[]</code><br />
+                            <code>refinedAdvice</code>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="node refine" data-group="refine">
+                    <div class="node-head">
+                      <div class="bullet">8B</div>
+                      <div class="head-text">
+                        <div class="stage">Fallback</div>
+                        <div class="title">Path-specific Questions</div>
+                      </div>
+                      <div class="method-pill">build_refinement_questions(...)</div>
+                      <div class="caret">⌄</div>
+                    </div>
+                    <div class="node-body">
+                      <div class="node-inner">
+                        <div class="desc">
+                          If refinement output is incomplete or fails, the app falls back to predefined
+                          question sets for Battery, Fuel, Engine Electronics, Cooling, and Safety Advice.
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="footer-note">
+          <strong>One-line lifecycle:</strong>
+          Startup loads knowledge into ChromaDB, then each diagnosis request runs
+          <code>extract_issue()</code> → <code>build_query()</code> → <code>retrieve_context()</code>
+          → <code>generate_diagnosis()</code> → optional <code>refine_diagnosis()</code>.
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const nodes = Array.from(document.querySelectorAll('.node'));
+
+    function setOpen(node, open){
+      node.classList.toggle('open', open);
+    }
+
+    nodes.forEach(node => {
+      const head = node.querySelector(':scope > .node-head') || node.querySelector('.node-head');
+      if(head){
+        head.addEventListener('click', () => {
+          node.classList.toggle('open');
+        });
+      }
+    });
+
+    document.getElementById('expandAll').addEventListener('click', () => {
+      nodes.forEach(n => setOpen(n, true));
+    });
+
+    document.getElementById('collapseAll').addEventListener('click', () => {
+      nodes.forEach(n => setOpen(n, false));
+    });
+
+    document.getElementById('expandMain').addEventListener('click', () => {
+      nodes.forEach(n => setOpen(n, n.dataset.group === 'main'));
+    });
+
+    document.getElementById('expandRefine').addEventListener('click', () => {
+      nodes.forEach(n => setOpen(n, n.dataset.group === 'refine'));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+* {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+  }
+  
+  .page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px 18px 28px;
+  }
+  
+  .topbar {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  
+  .topbar h1 {
+    margin: 0 0 6px;
+    color: #2c4d93;
+    font-size: 26px;
+  }
+  
+  .subtitle {
+    margin: 0;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  
+  /* 3 clear columns:
+     1 = cards
+     2 = stage labels
+     3 = detail panel
+  */
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 300px minmax(480px, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  
+  /* LEFT SIDE */
+  .left-panel {
+    grid-column: 1 / 3;
+  }
+  
+  /* PIPELINE */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  
+  /* each row inside left side = card + label */
+  .pipeline-row {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .card-wrap {
+    display: flex;
+    justify-content: flex-start;
+  }
+  
+  .card {
+    width: 250px;
+    min-height: 56px;
+    border: 1.5px solid #30496f;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .card:hover {
+    background: #f9fbff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  
+  .card-subtitle {
+    font-size: 12px;
+    color: #374151;
+    line-height: 1.3;
+  }
+  
+  /* LABELS */
+  .stage-label {
+    font-size: 13px;
+    color: #6b7280;
+    opacity: 0.6;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+    max-width: 100%;
+  }
+  
+  .stage-label.active {
+    color: #1f2937;
+    cursor: pointer;
+    opacity: 1;
+    font-weight: 600;
+  }
+  
+  .stage-label.active:hover {
+    color: #2c4d93;
+    text-decoration: underline;
+  }
+  
+  .stage-label.selected {
+    color: #2c4d93;
+    font-weight: 700;
+  }
+  
+  .inline-arrow {
+    color: #2c4d93;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  
+  /* RIGHT SIDE */
+  .right-panel {
+    grid-column: 3 / 4;
+    width: 100%;
+    min-width: 0;
+    border-left: 2px solid #e5e7eb;
+    padding-left: 18px;
+  }
+  
+  .detail-panel {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #d7e0f3;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 6px 18px rgba(44, 77, 147, 0.12);
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  .detail-panel h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #2c4d93;
+  }
+  
+  .detail-meta {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 14px;
+  }
+  
+  .detail-section {
+    margin-top: 14px;
+  }
+  
+  .detail-section h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #1f2937;
+  }
+  
+  #detailSteps {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  
+  #detailCode {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f7f9fe;
+    border: 1px solid #d7e0f3;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre;
+  }
+  
+  #detailNote {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  
+  /* Tablet */
+  @media (max-width: 1200px) {
+    .layout {
+      grid-template-columns: 280px 250px minmax(380px, 1fr);
+      gap: 18px;
+    }
+  
+    .pipeline-row {
+      grid-template-columns: 240px 1fr;
+    }
+  
+    .card {
+      width: 230px;
+    }
+  }
+  
+  /* Stack layout */
+  @media (max-width: 980px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  
+    .left-panel,
+    .right-panel {
+      grid-column: auto;
+    }
+  
+    .right-panel {
+      border-left: none;
+      padding-left: 0;
+    }
+  }
+  
+  /* Mobile */
+  @media (max-width: 640px) {
+    .pipeline-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  
+    .card-wrap {
+      justify-content: center;
+    }
+  
+    .stage-label {
+      text-align: center;
+    }
+  
+    .card {
+      width: 100%;
+      max-width: 320px;
+    }
+  }

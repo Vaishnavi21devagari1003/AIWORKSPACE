@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automotive RAG Pipeline</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <h1>Automotive RAG Pipeline</h1>
+      <p class="subtitle">
+        Click Stage 1 card to expand/collapse Stage 2. Click Stage 2 card to expand/collapse Stage 3.
+        Click visible stage text to see sub-steps and code.
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="left-panel">
+        <main id="pipeline" class="pipeline"></main>
+      </div>
+
+      <div class="right-panel">
+        <section id="detailPanel" class="detail-panel hidden">
+
+            <h2 id="detailTitle">Details</h2>
+            <div id="detailStageLabel" class="detail-meta"></div>
+          
+            <div class="detail-section">
+              <h3>Sub Steps</h3>
+              <ol id="detailSteps"></ol>
+            </div>
+          
+            <div class="detail-section">
+              <h3>Important Code Line</h3>
+              <pre id="detailCode"></pre>
+            </div>
+          
+            <div class="detail-section">
+              <h3>Explanation</h3>
+              <p id="detailNote"></p>
+            </div>
+          
+          </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

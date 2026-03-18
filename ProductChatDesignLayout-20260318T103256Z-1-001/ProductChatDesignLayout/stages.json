@@ -1,0 +1,140 @@
+{
+    "nodes": [
+      {
+        "id": "user-input",
+        "title": "User Input",
+        "subtitle": "(NLP / Interaction)",
+        "stageNumber": 1,
+        "stageLabel": "Stage 1: Prompting Basics",
+        "details": {
+          "steps": [
+            "Accept raw user issue text",
+            "Identify the core complaint",
+            "Preserve original wording",
+            "Pass text to extraction"
+          ],
+          "code": "const userText = inputBox.value.trim();",
+          "note": "This is the conversational entry point."
+        }
+      },
+      {
+        "id": "extraction-json",
+        "title": "Extraction JSON",
+        "subtitle": "(Structured Input)",
+        "stageNumber": 2,
+        "stageLabel": "Stage 2: JSON + Schema",
+        "details": {
+          "steps": [
+            "Read user text",
+            "Extract problem category and state",
+            "Map clues to signals",
+            "Build schema-safe JSON"
+          ],
+          "code": "const extracted = { problemCategory, vehicleState, signals };",
+          "note": "This converts human text into structured input."
+        }
+      },
+      {
+        "id": "query-builder",
+        "title": "Query Builder",
+        "subtitle": "(Prompt Engineering for Retrieval)",
+        "stageNumber": 3,
+        "stageLabel": "Stage 3: Query Engineering",
+        "details": {
+          "steps": [
+            "Read extracted JSON",
+            "Pick key retrieval fields",
+            "Build compact search query",
+            "Send query to vector search"
+          ],
+          "code": "const query = `${problemCategory} ${vehicleState} ${activeSignals.join(' ')}`;",
+          "note": "This improves retrieval by removing noise."
+        }
+      },
+      {
+        "id": "chromadb-search",
+        "title": "ChromaDB Search",
+        "subtitle": "(Vector DB + Semantic Search)",
+        "stageNumber": 3,
+        "stageLabel": "Stage 3: Embeddings + ChromaDB",
+        "details": {
+          "steps": [
+            "Convert query to embedding",
+            "Search similar vectors",
+            "Fetch top matches",
+            "Return relevant chunks"
+          ],
+          "code": "const results = await db.similaritySearch(query, 3);",
+          "note": "This is the vector DB step."
+        }
+      },
+      {
+        "id": "retrieved-context",
+        "title": "Retrieved Context",
+        "subtitle": "(Relevant Knowledge)",
+        "stageNumber": 3,
+        "stageLabel": "Stage 3: RAG Retrieval Step",
+        "details": {
+          "steps": [
+            "Read retrieved chunks",
+            "Select best context",
+            "Combine context text",
+            "Pass it to diagnosis"
+          ],
+          "code": "const context = results.map(r => r.pageContent).join('\\n\\n');",
+          "note": "This is the knowledge fed to the LLM."
+        }
+      },
+      {
+        "id": "llm-diagnosis",
+        "title": "LLM Diagnosis",
+        "subtitle": "(Context + Reasoning)",
+        "stageNumber": 3,
+        "stageLabel": "Stage 3: RAG + LLM Integration",
+        "details": {
+          "steps": [
+            "Combine input and context",
+            "Build diagnosis prompt",
+            "Invoke LLM",
+            "Generate grounded diagnosis"
+          ],
+          "code": "const diagnosis = await llm.invoke(promptWithContext);",
+          "note": "This is the reasoning step."
+        }
+      },
+      {
+        "id": "json-output",
+        "title": "JSON Output",
+        "subtitle": "(Controlled Output)",
+        "stageNumber": 2,
+        "stageLabel": "Stage 2 Reinforced",
+        "details": {
+          "steps": [
+            "Receive diagnosis result",
+            "Format response JSON",
+            "Keep only allowed fields",
+            "Send final output to UI"
+          ],
+          "code": "return { diagnosis, advice, nextButtons, towRequired };",
+          "note": "This is the final structured output layer."
+        }
+      },
+      {
+        "id": "ui-buttons-loop",
+        "title": "UI Buttons / Loop",
+        "subtitle": "(Guided Workflow)",
+        "stageNumber": 3,
+        "stageLabel": "Stage 3: RAG Integration (Interactive)",
+        "details": {
+          "steps": [
+            "Render follow-up buttons",
+            "Capture selected path",
+            "Use selection as next input",
+            "Run refined retrieval again"
+          ],
+          "code": "button.addEventListener('click', () => handleNextPath(selectedPath));",
+          "note": "This creates the guided refinement loop."
+        }
+      }
+    ]
+  }
