@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutomotiveRAGFlow - Side by Side</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --panel-2: #16233d;
+      --line: #2d4f7c;
+      --text: #eaf2ff;
+      --muted: #9fb3d1;
+      --accent: #4db3ff;
+      --accent-2: #6ee7b7;
+      --warn: #ff8a65;
+      --bridge: #ff6b6b;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(77,179,255,0.10), transparent 25%),
+        linear-gradient(180deg, #07101d 0%, #0b1220 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px 0;
+      font-size: 30px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 1100px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 22px 0;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: .18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1fr;
+      gap: 20px;
+      align-items: start;
+      position: relative;
+    }
+
+    .flow-panel,
+    .detail-panel {
+      background: linear-gradient(180deg, rgba(17,26,46,0.96), rgba(12,19,35,0.98));
+      border: 1px solid rgba(45,79,124,0.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 760px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(45,79,124,0.5);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+
+    .panel-header h2 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+    }
+
+    .panel-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .flow-body {
+      padding: 20px 18px 24px 18px;
+      position: relative;
+    }
+
+    .flow-track {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .flow-card {
+      width: min(320px, 92%);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: .18s ease;
+      text-align: center;
+      border: 2px solid;
+    }
+
+    .flow-card.ingest {
+      border-color: #ff5b67;
+      background: #17243a;
+    }
+
+    .flow-card.runtime {
+      border-color: var(--accent);
+      background: #13243d;
+    }
+
+    .flow-card:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+
+    .flow-card.active {
+      outline: 2px solid rgba(255,255,255,0.16);
+      box-shadow: 0 0 0 2px rgba(77,179,255,0.20) inset, 0 12px 28px rgba(0,0,0,0.3);
+    }
+
+    .flow-card.bridge-source,
+    .flow-card.bridge-target {
+      box-shadow: 0 0 0 2px rgba(255,107,107,0.30) inset, 0 10px 24px rgba(0,0,0,0.2);
+    }
+
+    .flow-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .flow-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .vertical-line {
+      width: 3px;
+      height: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(77,179,255,0.55));
+      border-radius: 999px;
+    }
+
+    .detail-body {
+      padding: 18px;
+    }
+
+    .placeholder {
+      min-height: 650px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .detail-title {
+      font-size: 28px;
+      margin: 0 0 10px 0;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .detail-desc {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      color: white;
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(77,179,255,0.20), rgba(77,179,255,0.08));
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+      margin-bottom: 12px;
+    }
+
+    .box h4 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: white;
+    }
+
+    .box p, .box li {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .box ol, .box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .reveal {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .reveal-head {
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .reveal-head strong {
+      font-size: 14px;
+    }
+
+    .reveal-body {
+      display: none;
+      padding: 0 14px 14px 14px;
+    }
+
+    .reveal-body.open {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: #08111f;
+      border: 1px solid #1f3f67;
+      color: #dbeafe;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: auto;
+    }
+
+    .mini-file {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .mini-file strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .mini-file .meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .bridge-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 1200px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 5;
+    }
+
+    #bridgePath {
+      fill: none;
+      stroke: var(--bridge);
+      stroke-width: 3;
+      marker-end: url(#arrowhead);
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+    }
+
+    #bridgeLabel {
+      fill: var(--bridge);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1300px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-panel,
+      .detail-panel {
+        min-height: auto;
+      }
+
+      .bridge-svg {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>AutomotiveRAGFlow</h1>
+      <p>
+        Side-by-side interactive architecture view showing the Ingestion Flow and Main Runtime Flow,
+        with a real connected bridge from Vector Store to Retrieved Context. Click any stage button to see details on the right.
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" onclick="expandAllData()">Expand Data</button>
+      <button class="btn" onclick="collapseAllData()">Collapse Data</button>
+      <button class="btn" onclick="resetDetail()">Reset Detail Panel</button>
+    </div>
+
+    <svg id="bridgeSvg" class="bridge-svg">
+      <defs>
+        <marker id="arrowhead" markerWidth="12" markerHeight="8" refX="10" refY="4" orient="auto">
+          <polygon points="0 0, 12 4, 0 8" fill="#ff6b6b"></polygon>
+        </marker>
+      </defs>
+      <path id="bridgePath" d="" />
+      <text id="bridgeLabel" x="0" y="0">Knowledge Bridge</text>
+    </svg>
+
+    <div class="layout">
+      <section class="flow-panel" id="ingestionPanel">
+        <div class="panel-header">
+          <h2>Ingestion Flow</h2>
+          <p>Offline pipeline that converts automotive PDFs into searchable vector memory.</p>
+        </div>
+        <div class="flow-body">
+          <div class="flow-track" id="ingestionTrack"></div>
+        </div>
+      </section>
+
+      <section class="flow-panel" id="runtimePanel">
+        <div class="panel-header">
+          <h2>Main / Runtime Flow</h2>
+          <p>Online query pipeline that uses the stored knowledge to retrieve, reason, and answer.</p>
+        </div>
+        <div class="flow-body">
+          <div class="flow-track" id="runtimeTrack"></div>
+        </div>
+      </section>
+
+      <section class="detail-panel">
+        <div class="panel-header">
+          <h2>Stage Details</h2>
+          <p>Click any stage button from either side. Details, data shape, files, and code notes will appear here.</p>
+        </div>
+        <div class="detail-body" id="detailPanel">
+          <div class="placeholder">
+            <div>
+              <h3 style="margin-top:0;color:white;">Select a stage</h3>
+              <p style="max-width:420px;">
+                Click any button in the Ingestion Flow or Main Runtime Flow to inspect its purpose, steps, data shape, and related files.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ingestionFlow = [
+      {
+        id: "raw-pdfs",
+        side: "ingestion",
+        title: "Raw PDFs",
+        subtitle: "Input manuals and guides",
+        stageNo: "I-01",
+        purpose: "Provide raw automotive source documents to the ingestion pipeline.",
+        description: "This is the starting point of the knowledge-build flow. PDFs such as service manuals, repair guides, and fault books are placed in the raw folder.",
+        substeps: [
+          "Collect automotive source PDFs",
+          "Place them in app/data/raw",
+          "Prepare for ingestion run"
+        ],
+        preData: `{
+  "folder": "app/data/raw",
+  "files": [
+    "cooling_system_manual.pdf",
+    "starting_system_manual.pdf",
+    "brake_system_noise.pdf"
+  ]
+}`,
+        postData: `{
+  "status": "files ready for extraction"
+}`,
+        files: [
+          {
+            fileName: "app/data/raw/",
+            calledBy: "Manual file placement",
+            callsNext: "ingest.py",
+            purpose: "Stores raw automotive PDFs.",
+            input: "PDF files",
+            output: "Files ready for ingestion",
+            code: "# Folder containing raw PDF manuals"
+          }
+        ]
+      },
+      {
+        id: "ingest-entry",
+        side: "ingestion",
+        title: "ingest.py",
+        subtitle: "Ingestion entry point",
+        stageNo: "I-02",
+        purpose: "Orchestrate the complete ingestion pipeline for all raw PDFs.",
+        description: "This script scans the raw folder, runs extraction, cleaning, chunking, embedding, and stores the final vectors.",
+        substeps: [
+          "Read PDF list from raw folder",
+          "Loop through each PDF",
+          "Call extraction pipeline",
+          "Store processed chunks and vectors"
+        ],
+        preData: `{
+  "raw_data_dir": "app/data/raw"
+}`,
+        postData: `{
+  "processed_chunk_files": "app/data/processed/*.json",
+  "vector_store": "app/data/vector_db/vectors.json"
+}`,
+        files: [
+          {
+            fileName: "ingest.py",
+            calledBy: "User / terminal",
+            callsNext: "PDFExtractor",
+            purpose: "Entry point for ingestion.",
+            input: "Folder of PDFs",
+            output: "Processed chunks + vector memory",
+            code: "extract -> clean -> chunk -> embed -> store"
+          }
+        ]
+      },
+      {
+        id: "pdf-extractor",
+        side: "ingestion",
+        title: "PDF Extractor",
+        subtitle: "PDF → page text",
+        stageNo: "I-03",
+        purpose: "Extract raw text page by page from automotive PDF files.",
+        description: "Uses pypdf to read every page and return structured extracted text.",
+        substeps: [
+          "Open PDF",
+          "Read all pages",
+          "Extract page text",
+          "Return structured output"
+        ],
+        preData: `{
+  "file_path": "app/data/raw/cooling_system_manual.pdf"
+}`,
+        postData: `{
+  "source": "cooling_system_manual.pdf",
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "Cooling System – Overheating Diagnosis ..."
+    }
+  ]
+}`,
+        files: [
+          {
+            fileName: "app/extraction/pdf_extractor.py",
+            calledBy: "ingest.py",
+            callsNext: "TextCleaner",
+            purpose: "Extract text from PDF pages.",
+            input: "PDF path",
+            output: "Structured page text",
+            code: "PdfReader(file_path) -> pages[]"
+          }
+        ]
+      },
+      {
+        id: "text-cleaner",
+        side: "ingestion",
+        title: "Text Cleaner",
+        subtitle: "Normalize extracted text",
+        stageNo: "I-04",
+        purpose: "Clean noisy extracted text so it is suitable for chunking and retrieval.",
+        description: "Removes extra whitespace, line breaks, tabs, and formatting artifacts created during PDF extraction.",
+        substeps: [
+          "Replace new lines",
+          "Collapse whitespace",
+          "Normalize punctuation spacing",
+          "Return clean text"
+        ],
+        preData: `{
+  "page_number": 1,
+  "text": "Cooling System\\nOverheating Diagnosis ..."
+}`,
+        postData: `{
+  "page_number": 1,
+  "clean_text": "Cooling System Overheating Diagnosis ..."
+}`,
+        files: [
+          {
+            fileName: "app/extraction/text_cleaner.py",
+            calledBy: "PDFExtractor",
+            callsNext: "TextChunker",
+            purpose: "Normalize extracted page text.",
+            input: "Raw page text",
+            output: "Clean text",
+            code: "replace / regex cleanup"
+          }
+        ]
+      },
+      {
+        id: "chunker",
+        side: "ingestion",
+        title: "Text Chunker",
+        subtitle: "Split into chunks",
+        stageNo: "I-05",
+        purpose: "Split clean text into smaller retrieval-friendly chunks with metadata.",
+        description: "This stage converts long cleaned text into smaller semantic blocks, each with source, page, and chunk id.",
+        substeps: [
+          "Read clean page text",
+          "Split by chunk size",
+          "Apply overlap",
+          "Attach metadata"
+        ],
+        preData: `{
+  "source": "cooling_system_manual.pdf",
+  "clean_text": "Cooling System Overheating Diagnosis ..."
+}`,
+        postData: `[
+  {
+    "chunk_id": "cooling_system_manual_p1_c1",
+    "source": "cooling_system_manual.pdf",
+    "page": 1,
+    "text": "Cooling System Overheating Diagnosis ...",
+    "metadata": {
+      "document_type": "manual"
+    }
+  }
+]`,
+        files: [
+          {
+            fileName: "app/extraction/chunker.py",
+            calledBy: "TextCleaner",
+            callsNext: "EmbeddingService",
+            purpose: "Create chunk list with metadata.",
+            input: "Clean text",
+            output: "Chunk list",
+            code: "split text with size + overlap"
+          }
+        ]
+      },
+      {
+        id: "embed-chunks",
+        side: "ingestion",
+        title: "Embedding Service",
+        subtitle: "Chunk → vector",
+        stageNo: "I-06",
+        purpose: "Convert each chunk into a dense semantic vector.",
+        description: "This creates the mathematical representation of chunk meaning, which later enables semantic retrieval.",
+        substeps: [
+          "Load embedding model",
+          "Encode chunk text",
+          "Generate vector",
+          "Pass vector to store"
+        ],
+        preData: `{
+  "chunk_id": "cooling_system_manual_p1_c1",
+  "text": "Cooling System Overheating Diagnosis ..."
+}`,
+        postData: `{
+  "doc_id": "cooling_system_manual_p1_c1",
+  "embedding": [0.0123, -0.4567, 0.8910, ...]
+}`,
+        files: [
+          {
+            fileName: "app/retrieval/embedding_service.py",
+            calledBy: "TextChunker / Retriever",
+            callsNext: "VectorStore",
+            purpose: "Create embedding vectors.",
+            input: "Chunk text",
+            output: "Vector",
+            code: "SentenceTransformer(...).encode(text)"
+          }
+        ]
+      },
+      {
+        id: "vector-store",
+        side: "ingestion",
+        title: "Vector Store",
+        subtitle: "Save searchable memory",
+        stageNo: "I-07",
+        purpose: "Store vectors and metadata as the system knowledge memory.",
+        description: "This is the final output of ingestion. It saves vector documents so runtime retrieval can search them later.",
+        substeps: [
+          "Receive vectors + metadata",
+          "Append to vector memory",
+          "Write to vectors.json",
+          "Expose for runtime search"
+        ],
+        preData: `{
+  "doc_id": "cooling_system_manual_p1_c1",
+  "embedding": [ ... ],
+  "metadata": {
+    "source": "cooling_system_manual.pdf",
+    "page": 1,
+    "text": "Cooling System Overheating Diagnosis ..."
+  }
+}`,
+        postData: `{
+  "file": "app/data/vector_db/vectors.json",
+  "status": "knowledge memory ready"
+}`,
+        files: [
+          {
+            fileName: "app/retrieval/vector_store.py",
+            calledBy: "EmbeddingService / Retriever",
+            callsNext: "Main Runtime Flow",
+            purpose: "Store and later search vector memory.",
+            input: "Vector documents",
+            output: "vectors.json",
+            code: "add_documents(...) / search(...)"
+          }
+        ]
+      }
+    ];
+
+    const runtimeFlow = [
+      {
+        id: "user-query",
+        side: "runtime",
+        title: "User Query",
+        subtitle: "Runtime entry point",
+        stageNo: "R-01",
+        purpose: "Accept the live automotive issue from the user.",
+        description: "This is the starting point of the online runtime flow. The user asks a natural-language question or reports a symptom.",
+        substeps: [
+          "User types issue",
+          "Query enters main.py",
+          "Request moves into orchestrator"
+        ],
+        preData: `None`,
+        postData: `{
+  "user_query": "my car overheats after 20 minutes"
+}`,
+        files: [
+          {
+            fileName: "main.py",
+            calledBy: "User",
+            callsNext: "AutomotiveRAGOrchestrator",
+            purpose: "Runtime entry point.",
+            input: "User text",
+            output: "Pipeline call",
+            code: "input() -> orchestrator.handle_query(...)"
+          }
+        ]
+      },
+      {
+        id: "query-handler",
+        side: "runtime",
+        title: "Query Handler",
+        subtitle: "Normalize + detect intent",
+        stageNo: "R-02",
+        purpose: "Convert raw user text into a retrieval-friendly structured query.",
+        description: "This stage normalizes user language, identifies likely system area, and prepares a cleaner query for retrieval.",
+        substeps: [
+          "Normalize phrasing",
+          "Detect intent",
+          "Extract symptom/system",
+          "Build query payload"
+        ],
+        preData: `{
+  "user_query": "my car overheats after 20 minutes"
+}`,
+        postData: `{
+  "original_query": "my car overheats after 20 minutes",
+  "normalized_query": "my car overheats after 20 minutes",
+  "intent": "diagnostic_symptom",
+  "entities": {
+    "symptom": "overheat",
+    "system": "cooling system"
+  }
+}`,
+        files: [
+          {
+            fileName: "app/query/query_handler.py",
+            calledBy: "AutomotiveRAGPipeline",
+            callsNext: "Retriever",
+            purpose: "Build structured query payload.",
+            input: "Raw query",
+            output: "Normalized query payload",
+            code: "rewriter + intent detector"
+          }
+        ]
+      },
+      {
+        id: "retriever",
+        side: "runtime",
+        title: "Retriever",
+        subtitle: "Search vector memory",
+        stageNo: "R-03",
+        purpose: "Search the vector store for the most relevant chunk matches.",
+        description: "The retriever embeds the normalized query and compares it to stored vectors from ingestion.",
+        substeps: [
+          "Embed query text",
+          "Search vector store",
+          "Rank by similarity",
+          "Return top chunks"
+        ],
+        preData: `{
+  "normalized_query": "my car overheats after 20 minutes"
+}`,
+        postData: `[
+  {
+    "doc_id": "cooling_system_manual_p1_c1",
+    "source": "cooling_system_manual.pdf",
+    "page": 1,
+    "text": "If a vehicle overheats after running for 15–30 minutes...",
+    "score": 0.87
+  }
+]`,
+        files: [
+          {
+            fileName: "app/retrieval/retriever.py",
+            calledBy: "AutomotiveRAGPipeline",
+            callsNext: "Retrieved Context",
+            purpose: "Run semantic retrieval.",
+            input: "Query payload",
+            output: "Top-k chunks",
+            code: "embed query -> vector_store.search(...)"
+          }
+        ]
+      },
+      {
+        id: "retrieved-context",
+        side: "runtime",
+        title: "Retrieved Context",
+        subtitle: "Relevant knowledge returned",
+        stageNo: "R-04",
+        purpose: "Provide the evidence that the LLM will reason over.",
+        description: "These are the top matching chunks returned from vector memory. This is where the ingestion flow connects into runtime flow.",
+        substeps: [
+          "Receive top matches",
+          "Pass relevant text into diagnosis stage",
+          "Use as evidence context"
+        ],
+        preData: `{
+  "vector_store": "vectors.json"
+}`,
+        postData: `{
+  "retrieved_docs": [
+    {
+      "source": "cooling_system_manual.pdf",
+      "text": "If a vehicle overheats after running for 15–30 minutes..."
+    }
+  ]
+}`,
+        files: [
+          {
+            fileName: "app/data/vector_db/vectors.json",
+            calledBy: "VectorStore.search(...)",
+            callsNext: "DiagnosisEngine",
+            purpose: "Knowledge memory read during runtime.",
+            input: "Query embedding",
+            output: "Retrieved chunks",
+            code: "stored vectors + metadata"
+          }
+        ]
+      },
+      {
+        id: "diagnosis-engine",
+        side: "runtime",
+        title: "Diagnosis Engine",
+        subtitle: "Build prompt + reasoning path",
+        stageNo: "R-05",
+        purpose: "Prepare the diagnosis prompt and invoke the LLM with evidence.",
+        description: "This stage combines user query + retrieved docs and prepares the structured diagnostic request for the LLM.",
+        substeps: [
+          "Build diagnosis prompt",
+          "Attach retrieved context",
+          "Call LLM client",
+          "Parse JSON output"
+        ],
+        preData: `{
+  "query_payload": {...},
+  "retrieved_docs": [...]
+}`,
+        postData: `{
+  "issue": "...",
+  "possible_causes": [...],
+  "recommended_checks": [...],
+  "confidence": 0.31
+}`,
+        files: [
+          {
+            fileName: "app/diagnosis/diagnosis_engine.py",
+            calledBy: "AutomotiveRAGPipeline",
+            callsNext: "LLM / Ollama",
+            purpose: "Run diagnosis stage logic.",
+            input: "Query + retrieved docs",
+            output: "Diagnosis JSON",
+            code: "build prompt -> llm_client.generate(...)"
+          }
+        ]
+      },
+      {
+        id: "llm",
+        side: "runtime",
+        title: "LLM / Ollama",
+        subtitle: "Reasoning happens here",
+        stageNo: "R-06",
+        purpose: "Generate diagnosis based on retrieved evidence.",
+        description: "This is the actual reasoning engine. The LLM reads the evidence context and returns structured diagnosis output.",
+        substeps: [
+          "Receive prompt",
+          "Read evidence context",
+          "Reason over likely causes",
+          "Return JSON output"
+        ],
+        preData: `{
+  "prompt": "SYSTEM + QUERY + RETRIEVED CONTEXT"
+}`,
+        postData: `{
+  "issue": "Overheating after running for 20 minutes",
+  "possible_causes": [...],
+  "recommended_checks": [...],
+  "confidence": 0.31
+}`,
+        files: [
+          {
+            fileName: "app/llm/llm_client.py",
+            calledBy: "DiagnosisEngine",
+            callsNext: "Confidence / Clarification",
+            purpose: "Call Ollama generate endpoint.",
+            input: "Prompt",
+            output: "Raw model response",
+            code: "POST /api/generate"
+          }
+        ]
+      },
+      {
+        id: "confidence",
+        side: "runtime",
+        title: "Confidence",
+        subtitle: "Score reliability",
+        stageNo: "R-07",
+        purpose: "Score the confidence of the diagnosis result.",
+        description: "This stage derives a confidence value from retrieval quality and diagnosis content.",
+        substeps: [
+          "Inspect retrieved scores",
+          "Inspect causes count",
+          "Compute final confidence"
+        ],
+        preData: `{
+  "retrieved_docs": [...],
+  "diagnosis_result": {...}
+}`,
+        postData: `{
+  "confidence": 0.31
+}`,
+        files: [
+          {
+            fileName: "app/diagnosis/confidence_scorer.py",
+            calledBy: "DiagnosisEngine",
+            callsNext: "Clarification",
+            purpose: "Compute confidence score.",
+            input: "Retrieved docs + diagnosis",
+            output: "Confidence float",
+            code: "average similarity + adjustments"
+          }
+        ]
+      },
+      {
+        id: "clarification",
+        side: "runtime",
+        title: "Clarification",
+        subtitle: "Ask follow-up if confidence is low",
+        stageNo: "R-08",
+        purpose: "Ask a narrowing question when the system is not confident enough.",
+        description: "This stage checks the confidence threshold and decides whether follow-up clarification is needed.",
+        substeps: [
+          "Read confidence",
+          "Compare with threshold",
+          "Generate follow-up question if needed"
+        ],
+        preData: `{
+  "confidence": 0.31
+}`,
+        postData: `{
+  "needs_clarification": true,
+  "clarification_question": "Does the problem happen while idling, in traffic, or only while driving?"
+}`,
+        files: [
+          {
+            fileName: "app/loop/clarification_engine.py",
+            calledBy: "AutomotiveRAGPipeline",
+            callsNext: "ResponseBuilder",
+            purpose: "Generate clarification decision.",
+            input: "Diagnosis result",
+            output: "Clarification flag + question",
+            code: "if confidence < threshold"
+          }
+        ]
+      },
+      {
+        id: "final-output",
+        side: "runtime",
+        title: "Final Output",
+        subtitle: "Readable answer shown to user",
+        stageNo: "R-09",
+        purpose: "Convert structured JSON into readable text for display.",
+        description: "This stage assembles the final displayable answer shown in the console or UI.",
+        substeps: [
+          "Read diagnosis JSON",
+          "Format readable text",
+          "Print answer"
+        ],
+        preData: `{
+  "diagnosis_result": {...},
+  "clarification_question": "..."
+}`,
+        postData: `Issue: ...\nConfidence: ...\nPossible causes: ...`,
+        files: [
+          {
+            fileName: "app/diagnosis/response_builder.py",
+            calledBy: "AutomotiveRAGPipeline",
+            callsNext: "main.py print",
+            purpose: "Format final answer text.",
+            input: "Diagnosis JSON",
+            output: "Readable text",
+            code: "build(...) -> formatted response"
+          }
+        ]
+      }
+    ];
+
+    const ingestionTrack = document.getElementById("ingestionTrack");
+    const runtimeTrack = document.getElementById("runtimeTrack");
+    const detailPanel = document.getElementById("detailPanel");
+
+    function makeCard(item) {
+      const card = document.createElement("div");
+      let extraClass = "";
+      if (item.id === "vector-store") extraClass = " bridge-source";
+      if (item.id === "retrieved-context") extraClass = " bridge-target";
+
+      card.className = `flow-card ${item.side === "ingestion" ? "ingest" : "runtime"}${extraClass}`;
+      card.dataset.id = item.id;
+      card.id = `card-${item.id}`;
+      card.innerHTML = `
+        <h3>${item.title}</h3>
+        <p>${item.subtitle}</p>
+      `;
+      card.addEventListener("click", () => selectStage(item.id));
+      return card;
+    }
+
+    function makeVerticalLine() {
+      const line = document.createElement("div");
+      line.className = "vertical-line";
+      return line;
+    }
+
+    function renderTracks() {
+      ingestionTrack.innerHTML = "";
+      runtimeTrack.innerHTML = "";
+
+      ingestionFlow.forEach((item, idx) => {
+        ingestionTrack.appendChild(makeCard(item));
+        if (idx < ingestionFlow.length - 1) ingestionTrack.appendChild(makeVerticalLine());
+      });
+
+      runtimeFlow.forEach((item, idx) => {
+        runtimeTrack.appendChild(makeCard(item));
+        if (idx < runtimeFlow.length - 1) runtimeTrack.appendChild(makeVerticalLine());
+      });
+    }
+
+    function getStageById(id) {
+      return [...ingestionFlow, ...runtimeFlow].find(x => x.id === id);
+    }
+
+    function selectStage(id) {
+      document.querySelectorAll(".flow-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.id === id);
+      });
+
+      const item = getStageById(id);
+      if (!item) return;
+
+      detailPanel.innerHTML = `
+        <div class="badges">
+          <span class="badge">${item.stageNo}</span>
+          <span class="badge">${item.side === "ingestion" ? "Ingestion Flow" : "Main Runtime Flow"}</span>
+          <span class="badge">${item.files.length} file(s)</span>
+        </div>
+
+        <h1 class="detail-title">${item.title}</h1>
+        <p class="detail-desc">${item.description}</p>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this, 'overviewTab')">Overview</button>
+          <button class="tab-btn" onclick="switchTab(this, 'dataTab')">Data</button>
+          <button class="tab-btn" onclick="switchTab(this, 'filesTab')">Files</button>
+        </div>
+
+        <div id="overviewTab" class="tab-panel active">
+          <div class="box">
+            <h4>Purpose</h4>
+            <p>${item.purpose}</p>
+          </div>
+          <div class="box">
+            <h4>Step Flow</h4>
+            <ol>
+              ${item.substeps.map(step => `<li>${step}</li>`).join("")}
+            </ol>
+          </div>
+        </div>
+
+        <div id="dataTab" class="tab-panel">
+          ${makeReveal("Pre Data", item.preData, `pre-${item.id}`)}
+          ${makeReveal("Post Data", item.postData, `post-${item.id}`)}
+        </div>
+
+        <div id="filesTab" class="tab-panel">
+          ${item.files.map((file, i) => `
+            <div class="mini-file">
+              <strong>${file.fileName}</strong>
+              <div class="meta">
+                Purpose: ${file.purpose}<br>
+                Called By: ${file.calledBy}<br>
+                Calls Next: ${file.callsNext}
+              </div>
+              ${makeReveal("Input", file.input, `file-input-${item.id}-${i}`)}
+              ${makeReveal("Output", file.output, `file-output-${item.id}-${i}`)}
+              ${makeReveal("Code Note", file.code, `file-code-${item.id}-${i}`)}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function makeReveal(title, content, id) {
+      return `
+        <div class="reveal">
+          <div class="reveal-head" onclick="toggleReveal('${id}')">
+            <strong>${title}</strong>
+            <span>+</span>
+          </div>
+          <div class="reveal-body" id="${id}">
+            <pre>${escapeHtml(content)}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleReveal(id) {
+      const body = document.getElementById(id);
+      if (!body) return;
+      body.classList.toggle("open");
+      const sign = body.parentElement.querySelector(".reveal-head span");
+      sign.textContent = body.classList.contains("open") ? "−" : "+";
+    }
+
+    function switchTab(btn, targetId) {
+      const root = btn.closest(".detail-body");
+      root.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      root.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(targetId).classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function expandAllData() {
+      document.querySelectorAll(".reveal-body").forEach(x => x.classList.add("open"));
+      document.querySelectorAll(".reveal-head span").forEach(x => x.textContent = "−");
+    }
+
+    function collapseAllData() {
+      document.querySelectorAll(".reveal-body").forEach(x => x.classList.remove("open"));
+      document.querySelectorAll(".reveal-head span").forEach(x => x.textContent = "+");
+    }
+
+    function resetDetail() {
+      document.querySelectorAll(".flow-card").forEach(card => card.classList.remove("active"));
+      detailPanel.innerHTML = `
+        <div class="placeholder">
+          <div>
+            <h3 style="margin-top:0;color:white;">Select a stage</h3>
+            <p style="max-width:420px;">
+              Click any button in the Ingestion Flow or Main Runtime Flow to inspect its purpose, steps, data shape, and related files.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function drawBridgeArrow() {
+      const path = document.getElementById("bridgePath");
+      const label = document.getElementById("bridgeLabel");
+      const source = document.getElementById("card-vector-store");
+      const target = document.getElementById("card-retrieved-context");
+      const app = document.querySelector(".app");
+
+      if (!path || !label || !source || !target || !app) return;
+
+      const appRect = app.getBoundingClientRect();
+      const sourceRect = source.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+
+      const startX = sourceRect.right - appRect.left;
+      const startY = sourceRect.top + sourceRect.height / 2 - appRect.top;
+
+      const endX = targetRect.left - appRect.left;
+      const endY = targetRect.top + targetRect.height / 2 - appRect.top;
+
+      const midX = (startX + endX) / 2;
+
+      const d = `
+        M ${startX} ${startY}
+        C ${midX - 40} ${startY},
+          ${midX + 40} ${endY},
+          ${endX} ${endY}
+      `;
+
+      path.setAttribute("d", d);
+      label.setAttribute("x", midX - 55);
+      label.setAttribute("y", ((startY + endY) / 2) - 12);
+    }
+
+    renderTracks();
+    drawBridgeArrow();
+
+    window.addEventListener("resize", drawBridgeArrow);
+  </script>
+</body>
+</html>
